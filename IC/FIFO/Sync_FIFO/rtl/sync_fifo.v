@@ -75,9 +75,9 @@ always @(posedge i_sys_clk or negedge i_sys_rst_n) begin
 		r_fifo_num	<= 'd0					;
 	else if(i_wren && i_ren	&& !o_full && !o_empty)
 		r_fifo_num	<= r_fifo_num			;
-	else if(i_wren && !o_full)
+	else if(i_wren && !i_ren && !o_full)
 		r_fifo_num	<= r_fifo_num + 1'b1	;
-	else if(i_ren && !o_empty)
+	else if(!i_wren && i_ren && !o_empty)
 		r_fifo_num	<= r_fifo_num - 1'b1	;
 	else
 		r_fifo_num	<= r_fifo_num			;
@@ -89,10 +89,13 @@ assign	o_full	= (r_fifo_num == DATA_DEEPTH	)	;
 
 /*******************comb*********************/
 assign	o_rdata	= r_rdata							;
+// assign	o_rdata	= mem_ram[r_rd_ptr]					;
+//上述是standard模式，ahead模式即不使用r_rdata寄存器，直接o_rdata = mem_ram[r_rd_ptr];
+//但是ahead模式会造成读完后，原来ram中的数据随机读取
 
 //7'b111
 //位宽计算函数
-function integer clogb2(integer	input num);
+function integer clogb2(input integer num);
 begin
 	for (clogb2 = 0; num > 0; clogb2 = clogb2 + 1)
 		num = num >> 1		;
